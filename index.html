@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lançamentos da Loja - Óticas Ammo</title>
+    <link rel="icon" type="image/png" href="icone.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex justify-center items-center min-h-screen">
+
+    <div id="toast-sucesso" class="fixed top-5 right-5 bg-green-500 text-white px-6 py-3 rounded shadow-lg transform -translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2 z-50">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        <span class="font-medium" id="txt-sucesso">Lançamento enviado com sucesso!</span>
+    </div>
+
+    <div id="painel-card" class="w-full max-w-lg bg-white p-6 md:p-8 rounded-xl shadow-xl border-t-4 border-red-600 transition-colors duration-300">
+        
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-extrabold text-gray-800 tracking-tight">Óticas Ammo</h1>
+            <p class="text-gray-500 font-medium mt-1">Registro de Movimentos do Caixa</p>
+        </div>
+
+        <div id="card-giro" class="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between hidden transition-all duration-300">
+            <div>
+                <h3 class="text-blue-900 font-bold text-sm">Fundo Fixo (Giro)</h3>
+                <p class="text-blue-700 text-xs">Deve permanecer em caixa.</p>
+            </div>
+            <div class="text-2xl font-extrabold text-blue-800" id="valor-giro-display">R$ 0,00</div>
+        </div>
+
+        <form id="form-lancamento" class="space-y-5">
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">O que deseja registrar?</label>
+                <select id="tipo-operacao" required class="w-full rounded-lg border-gray-300 shadow-sm border p-3 bg-gray-50 focus:outline-none transition font-semibold text-gray-700">
+                    <option value="saida">🔴 Retirada / Despesa da Loja</option>
+                    <option value="entrada">🟢 Depósito de Caixa na Conta</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Qual é a Loja?</label>
+                <select id="loja" required class="w-full rounded-lg border-gray-300 shadow-sm border p-3 bg-gray-50 outline-none transition input-foco">
+                    <option value="">Selecione a sua unidade...</option>
+                    <option value="UMUARAMA 1">UMUARAMA 1</option>
+                    <option value="PRIME UMUARAMA">PRIME UMUARAMA</option>
+                    <option value="PRIME DOURADINA">PRIME DOURADINA</option>
+                    <option value="PRIME TOLEDO">PRIME TOLEDO</option>
+                    <option value="EXPRESS PEROBAL">EXPRESS PEROBAL</option>
+                    <option value="EXPRESS ALTONIA">EXPRESS ALTONIA</option>
+                    <option value="EXPRESS PALOTINA">EXPRESS PALOTINA</option>
+                </select>
+            </div>
+
+            <div>
+                <label id="lbl-responsavel" class="block text-sm font-bold text-gray-700 mb-1">Nome do Colaborador</label>
+                <input type="text" id="responsavel" required placeholder="Ex: Graciele" class="w-full rounded-lg border-gray-300 shadow-sm border p-3 bg-gray-50 outline-none transition input-foco">
+            </div>
+
+            <div>
+                <label id="lbl-valor" class="block text-sm font-bold text-gray-700 mb-1">Valor da Retirada (R$)</label>
+                <input type="number" step="0.01" id="valor" required placeholder="0,00" class="w-full rounded-lg border-gray-300 shadow-sm border p-3 bg-gray-50 text-lg font-semibold outline-none transition input-foco">
+            </div>
+
+            <div>
+                <label id="lbl-observacao" class="block text-sm font-bold text-gray-700 mb-1">O que foi comprado? (Descrição)</label>
+                <input type="text" id="observacao" required placeholder="Ex: Material de limpeza, café, etc." class="w-full rounded-lg border-gray-300 shadow-sm border p-3 bg-gray-50 outline-none transition input-foco">
+            </div>
+
+            <div id="area-comprovante" class="p-4 bg-red-50 border border-red-100 rounded-lg transition-colors duration-300">
+                <label id="lbl-comprovante" class="block text-sm font-bold text-red-800 mb-2">Anexar Comprovantes (Fotos ou PDFs)</label>
+                <input type="file" id="comprovante" required multiple accept="image/*,.pdf" class="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-bold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer transition btn-arquivo">
+                <p class="text-xs text-gray-500 mt-2">Dica: Você pode selecionar várias imagens de uma vez.</p>
+            </div>
+
+            <button type="submit" id="btn-enviar" class="w-full bg-red-600 text-white font-bold text-lg py-4 px-4 rounded-lg hover:bg-red-700 transition shadow-lg flex justify-center items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span id="texto-botao">Registrar Saída</span>
+            </button>
+        </form>
+
+        <div id="area-whatsapp" class="hidden mt-6 p-5 bg-gray-50 border-2 border-gray-200 rounded-xl text-center">
+            <h3 class="text-gray-800 font-bold mb-1">Lançamento Concluído!</h3>
+            <p class="text-sm text-gray-600 mb-4">A operação já está na planilha financeira.</p>
+            <button type="button" id="btn-wa" class="w-full bg-emerald-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-emerald-600 transition shadow-lg flex justify-center items-center gap-2">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.125-.339-.153-.889-.356-1.745-.989-.474-.352-.898-.822-1.222-1.32-.321-.493-.321-1.006-.017-1.356.128-.148.337-.308.528-.308.066 0 .126.002.182.003.182.006.273.013.385.25.127.27.426 1.05.465 1.13.042.083.076.196.012.338-.056.124-.105.215-.226.353-.119.136-.264.316-.367.428-.12.131-.247.274-.104.524.144.25.642 1.06 1.365 1.708.932.836 1.725 1.096 1.977 1.206.252.112.4.095.55-.078.149-.172.646-.757.823-1.018.176-.26.354-.216.58-.13.227.087 1.436.677 1.682.802.246.124.41.189.47.294.059.106.059.614-.085 1.019z"/></svg>
+                Avisar Supervisor no WhatsApp
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // COLE O SEU *NOVO* URL DO GOOGLE APPS SCRIPT AQUI ↓
+        const URL_APP = 'https://script.google.com/macros/s/AKfycbyH3VdnqkBLkqJQBj3o5VUpifUfL2fcUU5w5IMvAe0uzzOH8pX-ZYp37RWZyV1FYxsjxQ/exec'; 
+        // ==========================================
+
+        const fundosDeCaixa = {
+            "UMUARAMA 1": 150.00,
+            "PRIME UMUARAMA": 200.00,
+            "PRIME DOURADINA": 150.00,
+            "PRIME TOLEDO": 150.00,
+            "EXPRESS PEROBAL": 100.00,
+            "EXPRESS ALTONIA": 100.00,
+            "EXPRESS PALOTINA": 100.00
+        };
+
+        document.getElementById('loja').addEventListener('change', function(e) {
+            const lojaSelecionada = e.target.value;
+            const cardGiro = document.getElementById('card-giro');
+            const valorGiroDisplay = document.getElementById('valor-giro-display');
+
+            if (lojaSelecionada && fundosDeCaixa[lojaSelecionada]) {
+                const valorFixo = fundosDeCaixa[lojaSelecionada];
+                valorGiroDisplay.textContent = valorFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                cardGiro.classList.remove('hidden');
+            } else {
+                cardGiro.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('tipo-operacao').addEventListener('change', function(e) {
+            const tipo = e.target.value;
+            const painel = document.getElementById('painel-card');
+            const areaComprovante = document.getElementById('area-comprovante');
+            const lblComprovante = document.getElementById('lbl-comprovante');
+            const fileInput = document.getElementById('comprovante');
+            const btnEnviar = document.getElementById('btn-enviar');
+            const txtBotao = document.getElementById('texto-botao');
+            const inputs = document.querySelectorAll('.input-foco');
+
+            if(tipo === 'entrada') {
+                painel.classList.replace('border-red-600', 'border-green-600');
+                document.getElementById('lbl-valor').textContent = 'Valor do Depósito (R$)';
+                document.getElementById('valor').classList.replace('text-red-600', 'text-green-600');
+                document.getElementById('lbl-observacao').textContent = 'Detalhes do Depósito';
+                document.getElementById('observacao').placeholder = 'Ex: Faturamento do dia anterior';
+                
+                areaComprovante.classList.replace('bg-red-50', 'bg-green-50');
+                areaComprovante.classList.replace('border-red-100', 'border-green-100');
+                lblComprovante.classList.replace('text-red-800', 'text-green-800');
+                lblComprovante.textContent = 'Anexar Talões de Depósito';
+                
+                fileInput.classList.replace('file:bg-red-600', 'file:bg-green-600');
+                fileInput.classList.replace('hover:file:bg-red-700', 'hover:file:bg-green-700');
+                
+                btnEnviar.classList.replace('bg-red-600', 'bg-green-600');
+                btnEnviar.classList.replace('hover:bg-red-700', 'hover:bg-green-700');
+                txtBotao.textContent = 'Registrar Depósito';
+
+                inputs.forEach(input => {
+                    input.classList.remove('focus:ring-red-500', 'focus:border-red-500');
+                    input.classList.add('focus:ring-green-500', 'focus:border-green-500');
+                });
+            } else {
+                painel.classList.replace('border-green-600', 'border-red-600');
+                document.getElementById('lbl-valor').textContent = 'Valor da Retirada (R$)';
+                document.getElementById('valor').classList.replace('text-green-600', 'text-red-600');
+                document.getElementById('lbl-observacao').textContent = 'O que foi comprado? (Descrição)';
+                document.getElementById('observacao').placeholder = 'Ex: Material de limpeza, café, etc.';
+                
+                areaComprovante.classList.replace('bg-green-50', 'bg-red-50');
+                areaComprovante.classList.replace('border-green-100', 'border-red-100');
+                lblComprovante.classList.replace('text-green-800', 'text-red-800');
+                lblComprovante.textContent = 'Anexar Comprovantes da Compra';
+                
+                fileInput.classList.replace('file:bg-green-600', 'file:bg-red-600');
+                fileInput.classList.replace('hover:file:bg-green-700', 'hover:file:bg-red-700');
+                
+                btnEnviar.classList.replace('bg-green-600', 'bg-red-600');
+                btnEnviar.classList.replace('hover:bg-green-700', 'hover:bg-red-700');
+                txtBotao.textContent = 'Registrar Saída';
+
+                inputs.forEach(input => {
+                    input.classList.remove('focus:ring-green-500', 'focus:border-green-500');
+                    input.classList.add('focus:ring-red-500', 'focus:border-red-500');
+                });
+            }
+        });
+
+        document.getElementById('tipo-operacao').dispatchEvent(new Event('change'));
+
+        function lerArquivoBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function mostrarSucesso(tipo) {
+            const toast = document.getElementById('toast-sucesso');
+            document.getElementById('txt-sucesso').textContent = tipo === 'entrada' ? 'Depósito registrado com sucesso!' : 'Despesa registrada com sucesso!';
+            toast.classList.remove('-translate-y-20', 'opacity-0');
+            setTimeout(() => { toast.classList.add('-translate-y-20', 'opacity-0'); }, 4000);
+        }
+
+        function obterDataHoje() {
+            const hoje = new Date();
+            const offset = hoje.getTimezoneOffset() * 60000;
+            return new Date(hoje.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        // Alterado para processar vários links na mensagem do WhatsApp
+        function enviarRelatorioWhatsApp(tipo, loja, responsavel, valor, observacao, linkComprovanteString) {
+            const valorFormatado = parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const valorFixo = fundosDeCaixa[loja] ? fundosDeCaixa[loja].toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : "Não definido";
+            
+            const titulo = tipo === 'entrada' ? '🟢 *Novo Depósito Registrado*' : '🔴 *Nova Despesa Registrada*';
+            const labelAcao = tipo === 'entrada' ? 'Detalhes' : 'Descrição';
+            
+            let msg = `${titulo} - Óticas Ammo\n\n`;
+            msg += `🏪 *Loja:* ${loja}\n`;
+            msg += `👤 *Responsável:* ${responsavel}\n`;
+            msg += `💰 *Valor:* ${valorFormatado}\n`;
+            msg += `📝 *${labelAcao}:* ${observacao}\n\n`;
+            msg += `_Fundo Fixo Base da Loja: ${valorFixo}_\n\n`;
+            
+            if (linkComprovanteString && linkComprovanteString !== "-") {
+                const links = linkComprovanteString.split(" | ");
+                if (links.length === 1) {
+                    msg += `📎 *Ver Comprovante:* ${links[0]}`;
+                } else {
+                    msg += `📎 *Comprovantes Anexados:*\n`;
+                    links.forEach((l, i) => {
+                        msg += ` ${i + 1}º Anexo: ${l}\n`;
+                    });
+                }
+            } else {
+                msg += `✅ _Lançado no sistema financeiro._`;
+            }
+
+            const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+
+        document.getElementById('form-lancamento').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-enviar');
+            const txtBotao = document.getElementById('texto-botao');
+            const textoOriginal = txtBotao.textContent;
+            
+            const tipoSelecionado = document.getElementById('tipo-operacao').value;
+            
+            txtBotao.textContent = 'Enviando anexos... aguarde';
+            btn.disabled = true;
+            
+            const corAtual = tipoSelecionado === 'entrada' ? 'bg-green-600' : 'bg-red-600';
+            btn.classList.replace(corAtual, 'bg-gray-400');
+            
+            document.getElementById('area-whatsapp').classList.add('hidden');
+
+            // NOVO: Processa múltiplos arquivos
+            let arrayArquivos = [];
+            const fileInput = document.getElementById('comprovante');
+            if (fileInput.files.length > 0) {
+                for (let i = 0; i < fileInput.files.length; i++) {
+                    const file = fileInput.files[i];
+                    const base64Completo = await lerArquivoBase64(file);
+                    arrayArquivos.push({
+                        base64: base64Completo.split(',')[1],
+                        nome: file.name,
+                        mimeType: file.type
+                    });
+                }
+            }
+
+            const loja = document.getElementById('loja').value;
+            const responsavel = document.getElementById('responsavel').value;
+            const valor = document.getElementById('valor').value;
+            const observacao = document.getElementById('observacao').value;
+
+            // NOVO: Envia o arrayArquivos ao invés de um único
+            const mov = {
+                acao: 'registrar',
+                id: Date.now(),
+                loja: loja,
+                data: obterDataHoje(),
+                tipo: tipoSelecionado, 
+                valor: parseFloat(valor),
+                responsavel: responsavel,
+                observacao: observacao,
+                arquivos: arrayArquivos
+            };
+
+            fetch(URL_APP, { 
+                method: 'POST', 
+                body: JSON.stringify(mov), 
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' } 
+            })
+            .then(res => res.json())
+            .then(resposta => {
+                if(resposta.status === "sucesso") {
+                    mostrarSucesso(tipoSelecionado);
+                    
+                    document.getElementById('btn-wa').onclick = function() {
+                        enviarRelatorioWhatsApp(tipoSelecionado, loja, responsavel, valor, observacao, resposta.linkAnexo);
+                    };
+                    
+                    document.getElementById('area-whatsapp').classList.remove('hidden');
+                    
+                    document.getElementById('card-giro').classList.add('hidden');
+                    this.reset();
+                    document.getElementById('tipo-operacao').dispatchEvent(new Event('change'));
+                } else {
+                    alert("Erro ao registrar a operação. Tente novamente.");
+                }
+            })
+            .catch(() => {
+                alert("Falha na conexão com o servidor. Verifique a internet.");
+            })
+            .finally(() => { 
+                txtBotao.textContent = textoOriginal; 
+                btn.disabled = false; 
+                btn.classList.replace('bg-gray-400', corAtual);
+            });
+        });
+    </script>
+</body>
+</html>
